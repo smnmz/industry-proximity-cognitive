@@ -1,0 +1,15 @@
+# Pinned to the versions this pipeline was developed and last verified against
+# (Python 3.12.12, conda-forge channel). Exact pins, not floors — if you install
+# newer versions and something breaks, that's the first thing to suspect.
+numpy==2.2.6
+pandas==2.3.3
+geopandas==1.1.3
+pyogrio==0.11.1
+shapely==2.1.2
+pyproj==3.7.2
+pyreadstat==1.3.3
+statsmodels==0.14.6
+scipy==1.13.1
+matplotlib==3.10.8
+polars==1.41.2      # sensitivity_strata_psu.py only
+svy==0.18.2         # sensitivity_strata_psu.py only (design-based Taylor-linearization estimator)

@@ -1,0 +1,34 @@
+# Python
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+
+# OS
+.DS_Store
+Thumbs.db
+.Rhistory
+
+# Editors
+.vscode/
+.idea/
+
+# Analysis outputs — not committed (derived from restricted-access source data;
+# regenerate locally by running the scripts in src/, see README)
+result/
+results/
+*.csv
+*.xlsx
+*.png
+*.pdf
+!docs/**/*.png
+
+# Raw/intermediate data — never committed
+data/
+*.sas7bdat
+*.shp
+*.shx
+*.dbf
+*.gpkg
+
+# Local path overrides
+.env
