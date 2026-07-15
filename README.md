@@ -77,6 +77,19 @@ pip install polars svy    # only needed for sensitivity_strata_psu.py
 dependencies (GDAL/GEOS/PROJ) are much more reliably installed via conda-forge
 than pip on Windows.**
 
+`environment.yml` is a full `conda env export` from the author's development
+environment (Windows, includes Jupyter/JupyterLab and other tooling not
+required to run the scripts themselves). Recreate it with:
+
+```bash
+conda env create -f environment.yml
+conda activate analysis
+```
+
+It pins exact build strings for Windows, so it may not resolve as-is on
+macOS/Linux — on other platforms, use the `conda create` + `requirements.txt`
+route above instead.
+
 ### Windows + conda gotcha
 
 If you invoke a script's interpreter directly (e.g., from a task runner or a
