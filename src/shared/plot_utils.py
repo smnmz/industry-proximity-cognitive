@@ -163,7 +163,7 @@ def save_fig(fig, out_dir: str, filename: str):
     path = os.path.join(out_dir, filename)
     fig.savefig(path, dpi=600, bbox_inches="tight", pad_inches=0.3)
     plt.close(fig)
-    print(f"  ✓ {filename}")
+    print(f"  Saved: {filename}")
 
 
 # =============================================================================

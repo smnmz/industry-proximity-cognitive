@@ -3,27 +3,24 @@
 shared/config.py
 ────────────────
 경로 · 분석 파라미터 설정(Config) + 연도별 버퍼 디렉토리 매핑.
-모든 분석 · 시각화 스크립트가 이 모듈 하나만 import해서 경로/파라미터를 가져온다.
+모든 분석 · 시각화 스크립트가 이 모듈 하나만 import해서 경로/파라미터를 가져옴.
 
-★ 데이터 공개 범위 안내
+데이터 공개 범위
    이 저장소에는 원자료(지역사회건강조사 개인단위 마이크로데이터, 대기오염측정망,
-   기상관측자료, 행정경계 shapefile 등)가 포함되어 있지 않다. 대부분 승인 절차를
-   거쳐야 받을 수 있는 자료라 재배포할 수 없기 때문이다 (README의 "Data Availability"
-   참고). 이 파일은 그 원자료들이 로컬 어디에 있는지 알려주는 경로 설정만 담당한다.
+   기상관측자료, 행정경계 shapefile 등)가 포함되어 있지 않음. 대부분 승인 절차를
+   거쳐야 받을 수 있는 자료라 재배포 불가 (README의 "Data Availability" 참고).
+   이 파일은 그 원자료들의 로컬 경로 설정만 담당함.
 
-★ 다른 환경에서 돌리려면
-   아래 두 값만 환경변수로 바꿔주면 나머지 경로는 전부 자동으로 재구성된다.
-   (환경변수를 안 주면 저장소 원저자 PC 기준 기본값을 그대로 쓴다.)
+다른 환경에서 실행하려면
+   아래 두 값만 환경변수로 바꾸면 나머지 경로는 전부 자동으로 재구성됨.
+   (환경변수가 없으면 저장소 원저자 PC 기준 기본값 사용)
      INDUSTRY_HEALTH_DATA_ROOT     원자료 루트 (CHS/AQMS/ASOS/shapefile/버퍼 폴리곤)
      INDUSTRY_HEALTH_PROJECT_ROOT  중간 산출물·분석 결과 루트
-   개별 경로 하나만 바꾸고 싶다면 이 파일의 `Config` 필드를 직접 덮어써도 된다.
+   개별 경로 하나만 바꾸려면 이 파일의 `Config` 필드를 직접 덮어써도 됨.
 
-★ v2 (survey-weighted main analysis)
-   - 메인 분석을 "survey-weighted modified Poisson"으로 전환.
-   - 개인 가중치(wt / wt_p)를 var_weights로 반영, 집락(PSU)=sigungu_code로
-     cluster-robust SE 계산. (기존 unweighted 분석은 sensitivity로 강등 —
-     sensitivity_alternative_specifications 대응 없음, USE_WEIGHTS=False로 재현)
-   - USE_WEIGHTS=False로 두면 기존 unweighted 동작과 100% 동일.
+메인 분석은 survey-weighted modified Poisson: 개인 가중치(wt / wt_p)를
+var_weights로 반영하고, 집락(PSU)=sigungu_code 기준 cluster-robust SE 계산.
+USE_WEIGHTS=False로 두면 unweighted 분석으로 동작함.
 """
 
 import os
@@ -74,7 +71,7 @@ class Config:
     CHS_DIR: str        = CHS_DIR_DEFAULT
     SHP_PATH: str       = SHP_PATH_DEFAULT
 
-    # ── 출력 경로 (★ 가중치 메인 분석 결과 폴더) ─────────────────────────────
+    # ── 출력 경로 (가중치 메인 분석 결과 폴더) ──────────────────────────────
     RESULT_DIR: str = RESULT_DIR_DEFAULT
 
     # ── 분석 파라미터 ──────────────────────────────────────────────────────
@@ -84,7 +81,7 @@ class Config:
     EXPOSURE_TYPE: str        = "annual_mean"
     AGE_MIN: int              = 40
 
-    # ── ★ Survey weight 설정 ─────────────────────────────────────────────
+    # ── Survey weight 설정 ────────────────────────────────────────────────
     USE_WEIGHTS: bool   = True       # True → 메인 분석을 가중치 모델로 수행
     WEIGHT_COL:  str    = "weight"   # load 후 통일된 가중치 컬럼명
     STRATA_COL:  str    = "strata"   # 통일된 층화 컬럼명 (kstrata; SE에는 미사용)
@@ -123,7 +120,7 @@ CFG = Config()
 
 
 # =============================================================================
-# ★ SURVEY WEIGHT VARIABLE MAPPING (연도별 개인가중치 변수명)
+# SURVEY WEIGHT VARIABLE MAPPING (연도별 개인가중치 변수명)
 # =============================================================================
 # 2018: wt  /  2019~: wt_p
 # (2020 · 2023은 CHS 미실시 연도이지만 안전하게 매핑해 둠)

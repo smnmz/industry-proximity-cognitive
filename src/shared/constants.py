@@ -56,6 +56,7 @@ YEAR_SCHEMA: Dict[int, Dict] = {
         "cog_col":     "mtj_05z1",
         "daily_col":   "mtj_06z1",
         "social_col":  "mtj_09z1",
+        "job_col":     "soa_06z1",
         "smoke_extra": None,
     },
     2019: {
@@ -63,6 +64,7 @@ YEAR_SCHEMA: Dict[int, Dict] = {
         "cog_col":     "mtj_05z2",
         "daily_col":   "mtj_06z2",
         "social_col":  "mtj_09z2",
+        "job_col":     "soa_06z1",
         "smoke_extra": None,
     },
     2021: {
@@ -70,6 +72,7 @@ YEAR_SCHEMA: Dict[int, Dict] = {
         "cog_col":     "mtj_05z2",
         "daily_col":   None,
         "social_col":  None,
+        "job_col":     "soa_06z2",
         "smoke_extra": None,
     },
     2022: {
@@ -77,6 +80,7 @@ YEAR_SCHEMA: Dict[int, Dict] = {
         "cog_col":     "mtj_05z2",
         "daily_col":   None,
         "social_col":  None,
+        "job_col":     "soa_06z2",
         "smoke_extra": "sma_37z1",
     },
     2024: {
@@ -84,6 +88,7 @@ YEAR_SCHEMA: Dict[int, Dict] = {
         "cog_col":     "mtj_05z2",
         "daily_col":   "mtj_06z2",
         "social_col":  "mtj_09z2",
+        "job_col":     "soa_06z2",
         "smoke_extra": "sma_37z1",
     },
     2025: {
@@ -91,6 +96,7 @@ YEAR_SCHEMA: Dict[int, Dict] = {
         "cog_col":     "mtj_05z2",
         "daily_col":   "mtj_06z2",
         "social_col":  "mtj_09z2",
+        "job_col":     "soa_06z2",
         "smoke_extra": "sma_37z1",
     },
 }

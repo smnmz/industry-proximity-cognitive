@@ -10,19 +10,17 @@
      crude PR 포함 — 03_run_main_analysis.py의 PR_prox_m1과 직접 대조 가능)
   3) 2018-2025 연도별 유병률 추이 figure
 
-메인 분석(shared/main_analysis.py)이 survey-weighted modified Poisson으로
-전환되었으므로 (shared/config.py: USE_WEIGHTS=True, WEIGHT_COL="weight"),
-여기서도 동일하게 개인 가중치(weight) + cluster(PSU=sigungu_code)-robust SE를
-사용한 intercept-only GLM(Poisson)으로 weighted prevalence의 95% CI를 계산한다
-(근사 정규 CI 대신). Unweighted prevalence도 동일한 GLM 프레임(var_weights 없이)
-으로 계산하여 두 값의 산출 방식을 통일한다.
+메인 분석(shared/main_analysis.py)과 동일하게 개인 가중치(weight) +
+cluster(PSU=sigungu_code)-robust SE를 사용한 intercept-only GLM(Poisson)으로
+weighted prevalence의 95% CI를 계산함 (근사 정규 CI 대신). Unweighted
+prevalence도 동일한 GLM 프레임(var_weights 없이)으로 계산해 두 값의 산출
+방식을 통일함.
 
-분석표본(analysis df)은 저장된 parquet이 없으므로, shared/main_analysis.py의
-build_all_overlap_dfs() / load_chs_all_years()를 그대로 재사용해 그 자리에서
-구성한다. 노출 컬럼은 exposed_{buf}가 아니라 buffer_{buf}
-(shared/main_analysis.py의 PROX_COLS와 동일한 wide-format binary 컬럼)이므로,
-여기서 계산하는 crude PR이 03_run_main_analysis.py의 PR_prox_m1과 동일한
-노출 정의를 공유한다.
+분석표본(analysis df)은 shared/main_analysis.py의 build_all_overlap_dfs() /
+load_chs_all_years()를 그대로 재사용해 그 자리에서 구성함. 노출 컬럼은
+buffer_{buf} (shared/main_analysis.py의 PROX_COLS와 동일한 wide-format binary
+컬럼)이므로, 여기서 계산하는 crude PR이 03_run_main_analysis.py의
+PR_prox_m1과 동일한 노출 정의를 공유함.
 """
 
 import os
@@ -96,9 +94,9 @@ def build_analysis_df(cfg=CFG, use_cache: bool = True) -> pd.DataFrame:
     """
     shared/main_analysis.py의 build_all_overlap_dfs() + load_chs_all_years()를 그대로 재사용해
     sigungu_code, year, age, sex, income, edu, smoke, weight, strata,
-    5개 outcome, buffer_1km/3km/5km/10km 를 담은 individual-level df를 만든다.
+    5개 outcome, buffer_1km/3km/5km/10km 를 담은 individual-level df를 구성함.
 
-    지오메트리 overlay + 6개년 SAS 로드가 느리므로 OUTPUT_DIR에 parquet으로 캐싱한다.
+    지오메트리 overlay + 6개년 SAS 로드가 느리므로 OUTPUT_DIR에 parquet으로 캐싱함.
     """
     if use_cache and os.path.exists(CACHE_PATH):
         print(f"[build_analysis_df] Using cached df -> {CACHE_PATH}")

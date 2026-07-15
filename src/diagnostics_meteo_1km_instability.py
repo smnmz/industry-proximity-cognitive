@@ -4,7 +4,7 @@
 diagnostics_meteo_1km_instability.py
 ──────────────────────────────────────
 sens_meteorological()과 동일한 데이터 구성으로 1km buffer가 유독
-불안정해진 원인을 진단한다.
+불안정해진 원인을 진단함.
 
 확인 항목
 ─────────
@@ -16,7 +16,7 @@ sens_meteorological()과 동일한 데이터 구성으로 1km buffer가 유독
    → 다중공선성으로 추정이 불안정해졌는지
 
 주의: solar_mean은 _load_asos()에 매핑이 없어 실제로는 반영되지 않으므로
-      이 진단에서도 4개 변수(temp/humidity/wind/pressure)만 다룬다.
+      이 진단에서도 4개 변수(temp/humidity/wind/pressure)만 다룸.
 """
 
 import os
@@ -62,7 +62,7 @@ def build_pooled_with_meteo():
     print("[2] Loading ASOS meteorological data...")
     asos = _load_asos(ASOS_PATH)
     if asos is None:
-        raise RuntimeError("ASOS 파일을 못 찾았습니다 — ASOS_PATH 확인 필요")
+        raise RuntimeError("ASOS 파일을 찾지 못함 — ASOS_PATH 확인 필요")
 
     years = OUTCOME_YEARS.get(OUTCOME, [])
     frames = []
@@ -111,7 +111,7 @@ def diagnose_sample_size(pooled: pd.DataFrame):
 def diagnose_missingness_by_exposure(pooled: pd.DataFrame):
     print(f"\n=== [진단 2] {TARGET_PROX} 노출군 vs 비노출군 — 기상변수 결측률 ===")
     if TARGET_PROX not in pooled.columns:
-        print(f"  {TARGET_PROX} 컬럼이 없습니다.")
+        print(f"  {TARGET_PROX} 컬럼 없음.")
         return
 
     for grp, label in [(1, "노출군(1km 이내)"), (0, "비노출군")]:

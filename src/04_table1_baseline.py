@@ -1,17 +1,17 @@
 #%%
 # -*- coding: utf-8 -*-
 """
-table1_baseline.py
-──────────────────
+04_table1_baseline.py
+─────────────────────
 CHS 데이터 기반 Table 1 (Baseline Characteristics) 생성 스크립트
 
 - 노출 기준: 1 km buffer (binary_1km, threshold=30%)
 - 열 구성: Total / Exposed / Unexposed
 - 검정 없음 (기술통계만)
-- 출력: table1_baseline.csv, table1_baseline.xlsx
+- 출력: table1_baseline.csv + supplementary tables (S1: 3/5/10km, S2: 오염물질 농도)
 
 사용법:
-    python table1_baseline.py
+    python 04_table1_baseline.py
 """
 
 import os
@@ -40,7 +40,7 @@ from shared.config import CFG, BUFFER_BASE_DIR as CFG_BUFFER_BASE_DIR
 from shared.geo_utils import load_sigungu_gdf
 
 # =============================================================================
-# ★ 경로 설정 (shared/config.py 의 CFG 를 단일 출처로 사용)
+# 경로 설정 (shared/config.py 의 CFG 를 단일 출처로 사용)
 # =============================================================================
 CHS_DIR          = CFG.CHS_DIR
 CHS_FILE_PATTERN = CFG.CHS_FILE_PATTERN
@@ -51,8 +51,8 @@ AQMS_WIDE_PATH   = CFG.AQMS_WIDE_PATH
 OUTPUT_DIR       = os.path.join(CFG.RESULT_DIR, "table1")
 
 # NOTE: Table 1(기저 특성)은 분석표본을 '있는 그대로' 기술하는 것이 관례이므로
-#       비가중(unweighted) 빈도·백분율로 보고한다. 추론 모형(03_run_main_analysis.py)만
-#       survey-weighted 로 수행된다. 가중 유병률이 필요하면 별도 요청.
+#       비가중(unweighted) 빈도·백분율로 보고함. 추론 모형(03_run_main_analysis.py)만
+#       survey-weighted 로 수행됨. 가중 유병률은 10_prevalence_supplement.py 참고.
 
 # =============================================================================
 # 분석 파라미터
@@ -415,18 +415,13 @@ def main():
 
 if __name__ == "__main__":
     main()
-# %% Supplementary code 
-# -*- coding: utf-8 -*-
+# %% Supplementary tables
 """
-supple_tables.py
-────────────────
-Supplementary Table 생성 스크립트 (table1_baseline.py 아래에 붙여넣기)
+Supplementary Table 생성부. 위에서 정의한 함수/상수를 그대로 사용하며,
+아래에서 main()을 재정의해 1km Table 1 + supplementary table을 한 번에 생성함.
 
 Table S1: Baseline characteristics by exposure status (3km, 5km, 10km)
 Table S2: Air pollutant concentrations by exposure status (1km 기준)
-
-※ table1_baseline.py의 모든 함수/상수를 그대로 사용.
-   반드시 table1_baseline.py 하단에 이어 붙여넣을 것.
 
 출력:
   - supple_table_s1_3km.csv
@@ -572,8 +567,7 @@ def main_supple(df_all_with_buffers: pd.DataFrame, wide_raw: pd.DataFrame):
 
 
 # =============================================================================
-# main() 교체 버전
-# (table1_baseline.py의 main()을 아래로 대체하여 사용)
+# main() 재정의 — 위의 main()을 대체 (1km Table 1 + supplementary 전부 생성)
 # =============================================================================
 def main():
     os.makedirs(OUTPUT_DIR, exist_ok=True)

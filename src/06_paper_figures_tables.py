@@ -1,6 +1,4 @@
 #%%
-#%%
-#%%
 # -*- coding: utf-8 -*-
 """
 06_paper_figures_tables.py
@@ -26,7 +24,7 @@ except NameError:
 if _HERE not in sys.path:
     sys.path.insert(0, _HERE)
 
-# 콘솔 codepage가 cp949인 환경에서 ✓ 등 출력 중 UnicodeEncodeError로
+# 콘솔 codepage가 cp949인 환경에서 비ASCII 문자 출력 시 UnicodeEncodeError로
 # 죽는 것을 방지 (저장된 이미지/CSV 파일에는 영향 없음).
 if hasattr(sys.stdout, "reconfigure"):
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
@@ -290,7 +288,6 @@ def _draw_heatmap(ax, pivot, pivot_raw, vmax, cmap=None, fontsize=9.5):
 
 # =============================================================================
 # Figure 2  — Forest plot (full study period)
-#             ★ 범례 upper right
 # =============================================================================
 def make_fig2_forest_full_period():
     if not os.path.exists(POOLED_PATH):
@@ -428,7 +425,6 @@ def make_tableS2_pr_ci():
 
 # =============================================================================
 # Figure 3  — Yearly PR trend by buffer distance
-# CHANGES: [1] Significance markers removed; no p<0.05 legend entry
 # =============================================================================
 def make_fig3_yearly_trend():
     if not os.path.exists(STRAT_PROX_PATH):
@@ -620,13 +616,7 @@ def make_figS2_yearly_pollutant_conc_exposed():
     save_fig(fig, OUT_DIR, "figS2_yearly_pollutant_conc_exposed.png")
 
 # =============================================================================
-# Figure 4  — Period-stratified forest plot
-#   Layout: vertical 2-row (reference code structure), sharex=True
-#   CHANGES kept:
-#   [1] No significance ring markers; no p<0.05 legend entry
-#   [2] No "Years:/n" info; (a)(b)(c) prefix on outcomes (top panel only)
-#       Bottom panel shows (a)(b)(c) labels only — no repeated outcome name
-#   [errorbar] capsize style for CI
+# Figure 4  — Period-stratified forest plot (1행 × 2열, 좌: Period 1 / 우: Period 2)
 # =============================================================================
 def make_fig4_period_forest():
     dfs = {}
@@ -698,12 +688,10 @@ def make_fig4_period_forest():
                 ms   = BUF_MS.get(b, 8)
                 if pd.isnull(pr): continue
 
-                # [errorbar] capsize for CI end-marks
                 ax.errorbar(pr, ypos, xerr=[[pr - lo], [hi - pr]],
                             fmt="none", color=clr, capsize=4, capthick=1.5,
                             linewidth=1.4, alpha=0.85, zorder=2)
                 ax.scatter(pr, ypos, s=ms**2, color=clr, marker=mkr, zorder=3)
-                # [CHANGE 1] Significance ring removed
 
                 txt_yoffset = TXT_YOFF.get(b, 7)
                 ax.annotate(
@@ -1035,7 +1023,6 @@ def make_tableS_pollutant_pct_change_by_buffer():
 
 # =============================================================================
 # Figure S1  — Period-specific PRs for air pollutants (Model 3, buffer-specific, 2x2)
-# CHANGES: [1] No significance ring markers; no p<0.05 legend entry
 # =============================================================================
 def make_figS1_period_pollutant_pr_m3():
     dfs = {}
@@ -1088,7 +1075,6 @@ def make_figS1_period_pollutant_pr_m3():
                             fmt="none", color=clr, capsize=4, capthick=1.5,
                             linewidth=1.5, alpha=0.85, zorder=2)
                 ax.scatter(pr, ypos, s=65, color=clr, marker=mkr, zorder=3)
-                # [CHANGE 1] Significance ring removed
 
         add_ref_line(ax, "v", 1.0)
         ax.set_yticks(range(len(pol_order)))
@@ -1104,7 +1090,6 @@ def make_figS1_period_pollutant_pr_m3():
     fig.tight_layout(rect=[0, 0, 1, 0.92])
     fig.subplots_adjust(hspace=0.5)
 
-    # [CHANGE 1] No p<0.05 legend entry
     legend_handles = [
         Line2D([0],[0], marker=FS1_PERIOD_MARKER[p], color=FS1_PERIOD_COLOR[p],
                label=p, linestyle="none", markersize=9)
@@ -1163,7 +1148,6 @@ def make_tableS3_model3_pr():
 
 # =============================================================================
 # Figure 6  — Period-specific PRs for air pollutants (Model 2, buffer-agnostic)
-# CHANGES: [1] No significance ring markers; no p<0.05 legend entry
 # =============================================================================
 def make_fig6_pollutant_pr_m2_forest():
     dfs = {}
@@ -1221,7 +1205,6 @@ def make_fig6_pollutant_pr_m2_forest():
                         fmt="none", color=clr, capsize=4, capthick=1.5,
                         linewidth=1.5, alpha=0.85, zorder=2)
             ax.scatter(pr, ypos, s=70, color=clr, marker=mkr, zorder=3)
-            # [CHANGE 1] Significance ring removed
 
             ax.annotate(
                 f"{pr:.3f}",
@@ -1241,7 +1224,6 @@ def make_fig6_pollutant_pr_m2_forest():
     ax.spines["right"].set_visible(False)
     ax.grid(axis="x", color=NEUTRAL_COLORS["grid"], linewidth=0.7, zorder=0)
 
-    # [CHANGE 1] No p<0.05 legend entry
     legend_handles = [
         Line2D([0],[0], marker=P_MARKER[p], color=P_COLOR[p],
                label=p, linestyle="none", markersize=9)
@@ -1433,7 +1415,7 @@ def make_tableS3_buffer_pollutant_pr_m3():
 # MAIN
 # =============================================================================
 def main():
-    print("=== make_paper_figures.py ===\n")
+    print("=== 06_paper_figures_tables.py ===\n")
     make_fig2_forest_full_period()
     make_tableS2_pr_ci()
     make_fig3_yearly_trend()

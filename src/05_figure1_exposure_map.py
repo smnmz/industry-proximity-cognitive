@@ -5,12 +5,8 @@
 ────────────────────────────────────────────────────────────
 Figure 1: AQI + Outcome-Exposure Map  (publication-quality)
 
-변경사항 (v3):
-    - 스케일바 제거
-    - 북쪽 화살표 제거
-    - No data 표시 제거
-    - colorbar를 지도 바로 아래로 올림 (hspace 축소)
-    - 제목을 figure 상단으로 올림
+(a) 시군구별 평균 AQI 지도 + (b) 산업단지 근접 노출(버퍼별) 지도.
+03_run_main_analysis.py의 pooled 결과에서 buffer별 M1 PR을 읽어 범례에 표시함.
 """
 
 import os
@@ -32,7 +28,7 @@ except NameError:
 if _HERE not in sys.path:
     sys.path.insert(0, _HERE)
 
-# 콘솔 codepage가 cp949인 환경에서 ✓ 등 출력 중 UnicodeEncodeError로
+# 콘솔 codepage가 cp949인 환경에서 비ASCII 문자 출력 시 UnicodeEncodeError로
 # 죽는 것을 방지 (저장된 이미지 파일에는 영향 없음).
 if hasattr(sys.stdout, "reconfigure"):
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
@@ -82,10 +78,8 @@ BUF_COLORS = {
 
 COLOR_NODATA    = "#EEEEEE"
 COLOR_UNEXPOSED = "#D9D9D9"
-# COLOR_BORDER    = "#FFFFFF"
-# BORDER_LW       = 0.15
-COLOR_BORDER = "none"
-BORDER_LW    = 0
+COLOR_BORDER    = "none"
+BORDER_LW       = 0
 
 def _set_pub_style():
     mpl.rcParams.update({
@@ -118,7 +112,7 @@ def _save_fig(fig, out_dir: str, stem: str, dpi: int = 900):
             pad_inches=0.12,
             facecolor="white"
         )
-        print(f"  ✓ {os.path.basename(path)}")
+        print(f"  Saved: {os.path.basename(path)}")
     plt.show()
     plt.close(fig)
 
@@ -128,11 +122,7 @@ def _save_fig(fig, out_dir: str, stem: str, dpi: int = 900):
 # =============================================================================
 def _load_sigungu(shp_path: str) -> gpd.GeoDataFrame:
     """shared.geo_utils.load_sigungu_gdf 로 위임 (경기 광주시 41190 dissolve 포함).
-
-    과거엔 이 파일이 shapefile 로드를 자체 구현하고 있어서 메인 분석
-    (shared/main_analysis.py) / Table 1(04_table1_baseline.py)에는 적용된
-    광주시(41190) dissolve 보정이 Figure 1에는 누락되는 문제가 있었다.
-    shared.geo_utils 로 위임해 회귀분석과 동일한 노출 분류를 사용하도록 통일.
+    회귀분석·Table 1과 동일한 노출 분류를 사용하기 위함.
     """
     return load_sigungu_gdf(shp_path)
 
@@ -191,7 +181,7 @@ def _get_buffer_overlap_df(gdf: gpd.GeoDataFrame):
     n = overlap_df["assigned_buffer"].notna().sum()
     print(f"    Assigned districts: {n}")
     if n == 0:
-        print("    ⚠ overlap 계산 실패 — buffer 경로 확인 필요")
+        print("    [warn] overlap 계산 실패 — buffer 경로 확인 필요")
         return None
     return overlap_df
 
@@ -269,7 +259,7 @@ def _add_panel_label(ax, label: str, x: float = 0.01, y: float = 0.99):
 # MAIN FIGURE
 # =============================================================================
 def make_outcome_exposure_map():
-    print("  AQI + Outcome-Exposure Map (v3)...")
+    print("  AQI + Outcome-Exposure Map...")
     _set_pub_style()
 
     # ── 데이터 로드 ──────────────────────────────────────────────────────────
@@ -436,7 +426,7 @@ def make_outcome_exposure_map():
 # ENTRY POINT
 # =============================================================================
 def main():
-    print("=== make_outcome_exposure_map.py ===\n")
+    print("=== 05_figure1_exposure_map.py ===\n")
     make_outcome_exposure_map()
     print("\nDone. Output saved in:", OUT_DIR)
 

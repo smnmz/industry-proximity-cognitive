@@ -4,21 +4,19 @@ shared/main_analysis.py
 ────────────────────────
 Industry proximity × pollutant analysis pipeline — core library.
 
-이 모듈은 메인 분석(survey-weighted modified Poisson)의 데이터 로딩/전처리/모델
-적합 함수를 전부 담고 있다. 최상위 실행 스크립트 `03_run_main_analysis.py`가
-`main()`을 호출해서 돌리고, 여러 민감도분석 스크립트
+메인 분석(survey-weighted modified Poisson)의 데이터 로딩/전처리/모델 적합
+함수를 전부 담은 모듈. 최상위 실행 스크립트 `03_run_main_analysis.py`가
+`main()`을 호출해서 실행하고, 여러 민감도분석 스크립트
 (`sensitivity_model_specifications.py`, `sensitivity_meteorological.py`,
-`sensitivity_strata_psu.py`, `diagnostics_meteo_1km_instability.py`)와
+`sensitivity_strata_psu.py`, `sensitivity_occupation_stratified.py`,
+`diagnostics_meteo_1km_instability.py`)와
 `08_age_stratified_analysis.py`, `10_prevalence_supplement.py`도 이 모듈의
-함수를 그대로 재사용해서 메인 분석과 동일한 데이터 구성/모델을 공유한다.
-(과거엔 파일명이 숫자로 시작하는 스크립트를 그대로 import할 수 없어서
-`analysis.py`라는 이름의 복사본을 따로 유지했는데, `shared` 패키지 안으로
-옮기면서 그 중복을 없앴다.)
+함수를 그대로 재사용해서 메인 분석과 동일한 데이터 구성/모델을 공유함.
 
 Pollutant scaling: pollutant(EXPO_COLS) 노출은 IQR(Q3-Q1) 스케일링
-    (x - median) / IQR 로 표준화한다 → exp(beta)는 "IQR 1단위 증가당 PR"로
-    해석된다. age/income/edu 등 나머지 연속형 공변량은 z-score(1 SD 단위)
-    표준화를 유지한다. proximity(buffer_*)는 binary라 스케일링 대상이 아니다.
+    (x - median) / IQR 로 표준화함 → exp(beta)는 "IQR 1단위 증가당 PR"로
+    해석됨. age/income/edu 등 나머지 연속형 공변량은 z-score(1 SD 단위)
+    표준화 유지. proximity(buffer_*)는 binary라 스케일링 대상 아님.
     (자세한 근거는 `_standardize_column()` 참고.)
 
 Outputs (Config.RESULT_DIR 하위, `03_run_main_analysis.py` 실행 시)
@@ -124,9 +122,9 @@ def _standardize_column(df: pd.DataFrame, col: str) -> Optional[str]:
     이진/연도 변수는 그대로.
 
     pollutant(EXPO_COLS)는 IQR 스케일링: (x - median) / IQR
-      → exp(beta)는 "IQR(Q3-Q1) 1단위 증가당 PR"로 해석된다.
-    나머지 연속형 공변량(age/income/edu 등)은 z-score(1 SD 단위) 표준화를
-    유지한다. proximity(buffer_*)는 원래부터 binary라 스케일링 대상 아님.
+      → exp(beta)는 "IQR(Q3-Q1) 1단위 증가당 PR"로 해석됨.
+    나머지 연속형 공변량(age/income/edu 등)은 z-score(1 SD 단위) 표준화 유지.
+    proximity(buffer_*)는 원래부터 binary라 스케일링 대상 아님.
     """
     if col in BINARY_VARS or col == "year":
         return col
@@ -167,9 +165,9 @@ def fit_glm(df: pd.DataFrame, outcome: str,
     """
     (Survey-weighted) Modified Poisson GLM (cluster-robust SE).
 
-    weight_col 가 주어지면 개인 가중치를 var_weights 로 반영하여
-    survey-weighted modified Poisson 으로 적합한다 (PR 점추정은 design-consistent,
-    SE 는 cluster(PSU=sigungu)-robust sandwich). weight_col=None 이면 기존 unweighted.
+    weight_col 이 주어지면 개인 가중치를 var_weights 로 반영해
+    survey-weighted modified Poisson 으로 적합함 (PR 점추정은 design-consistent,
+    SE 는 cluster(PSU=sigungu)-robust sandwich). weight_col=None 이면 unweighted.
 
     Returns {exposure_col: result_dict} for each exposure column.
     """
@@ -335,7 +333,7 @@ def get_expo_for_year(wide_raw: pd.DataFrame, year: int,
 def _get_chs_usecols(year: int) -> List[str]:
     schema = YEAR_SCHEMA[year]
     cols = [schema["sigungu_col"], "sex", "age", "fma_14z1", "sob_01z1", "sma_03z2"]
-    for key in ["smoke_extra", "cog_col", "daily_col", "social_col"]:
+    for key in ["smoke_extra", "cog_col", "daily_col", "social_col", "job_col"]:
         val = schema.get(key)
         if val:
             cols.append(val)
@@ -384,6 +382,11 @@ def load_chs_one_year(cfg: Config, year: int) -> pd.DataFrame:
         if STRATA_VAR in df.columns else np.nan
     )
 
+    # ── 직업 코드 (연도별 변수명 상이: soa_06z1/soa_06z2 → "soa_06z2"로 통일) ─
+    # sensitivity_occupation_stratified.py에서 사용
+    job_col = schema.get("job_col")
+    df["soa_06z2"] = df[job_col] if job_col and job_col in df.columns else np.nan
+
     # ── 흡연 (기본 + extra 컬럼 병합) ─────────────────────────────────────
     s_main = pd.to_numeric(df["sma_03z2"], errors="coerce")
     smoke  = pd.Series(np.nan, index=df.index)
@@ -429,7 +432,7 @@ def load_chs_one_year(cfg: Config, year: int) -> pd.DataFrame:
         )
 
     keep_cols = [
-        "sigungu_code", "age", "sex", "income", "edu", "smoke",
+        "sigungu_code", "age", "sex", "income", "edu", "smoke", "soa_06z2",
         "weight", "strata",
         "cog_any", "daily_moderate", "daily_severe",
         "social_moderate", "social_severe",
@@ -477,8 +480,8 @@ def _build_result_row(base: dict, prox_m1: dict, pol_m2: dict,
 
     M1(proximity-only)과 M2/M3(pollutant 포함)는 표본이 다를 수 있으므로
     (AQMS 제한으로 M2/M3 표본이 M1보다 작을 수 있음) 클러스터(시군구) 수를
-    각각 n_clusters_m1 / n_clusters_m3 로 분리해서 기록한다. n_clusters_m3를
-    생략하면 (표본이 하나뿐인 호출부, 예: 단일연도 분석) 둘 다 동일값을 쓴다.
+    각각 n_clusters_m1 / n_clusters_m3 로 분리해서 기록함. n_clusters_m3를
+    생략하면 (표본이 하나뿐인 호출부, 예: 단일연도 분석) 둘 다 동일값 사용.
     """
     if n_clusters_m3 is None:
         n_clusters_m3 = n_clusters_m1
@@ -712,9 +715,9 @@ def _run_pooled_core(cfg: Config, pooled_by_outcome: Dict[str, pd.DataFrame],
                             base_df_m23["sigungu_code"].nunique(),
                         ),
                     })
-                    print(f"    ✓ {prox} × {pol}")
+                    print(f"    {prox} x {pol}")
                 except Exception as e:
-                    print(f"    ✗ {prox} × {pol}: {e}")
+                    print(f"    [skip] {prox} x {pol}: {e}")
     return all_results
 
 
@@ -888,7 +891,7 @@ def run_year_stratified_attenuation(cfg: Config, chs_by_year, wide_raw, overlap_
 
 def run_proximity_pollutant_relationship(cfg: Config, chs_by_year, wide_raw, overlap_by_year):
     # NOTE: 이 분석은 노출군/비노출군 간 '지역 대기오염 농도' 자체의 기술적 비교
-    #       (Welch t-test)로, 회귀 추정이 아니므로 가중치를 적용하지 않는다(unweighted).
+    #       (Welch t-test)로, 회귀 추정이 아니므로 가중치를 적용하지 않음(unweighted).
     print("[8] Running proximity ↔ pollutant relationship analysis (descriptive, unweighted)...")
     all_rows = []
 
@@ -960,19 +963,18 @@ def run_year_stratified_attenuation_common_sample(
     """
     Common-sample year-stratified attenuation analysis (pollutant=IQR).
 
-    ▸ 기존 run_year_stratified_attenuation() 과 무엇이 다른가?
-      기존: M1을 'AQMS가 있는 연도 전체'에서 적합한 뒤,
-            M3는 해당 pollutant가 non-null인 행만으로 적합.
-            → pollutant별 AQMS 측정소 커버리지 차이로 M1/M3 표본이 달라질 수 있음.
+    run_year_stratified_attenuation()과의 차이:
+    기존 함수는 M1을 AQMS가 있는 연도 전체에서 적합한 뒤 M3는 해당 pollutant가
+    non-null인 행만으로 적합하므로, pollutant별 AQMS 측정소 커버리지 차이로
+    M1/M3 표본이 달라질 수 있음. 이 함수는 pollutant마다
+    (proximity + pollutant + covars) 기준으로 dropna한 뒤 그 subset에서 M1과
+    M3을 모두 적합함. M1·M3 표본이 완전히 일치하므로 attenuation이 순수하게
+    '오염물질 보정 효과'만 반영함.
 
-      이 함수: pollutant마다 (proximity + pollutant + covars) 기준으로 dropna 후
-              그 subset에서 M1과 M3을 모두 적합.
-              → M1·M3 표본 완전 일치 → attenuation이 순수하게 '오염물질 보정 효과'만 반영.
-
-      참고: pollutant 6종을 동시에 dropna하는 pooled 분석과 달리, 여기서는
-      pollutant 하나씩만 기준으로 공통 표본을 구성한다 — pooled 분석의 알려진
-      한계(오염물질별 표본이 실제로는 "6종 전부 non-missing" 기준으로 묶이는 것)에
-      대한 참고 사례로 남겨둔다.
+    pollutant 6종을 동시에 dropna하는 pooled 분석과 달리, 여기서는 pollutant
+    하나씩만 기준으로 공통 표본을 구성함 (pooled 분석의 알려진 한계 —
+    오염물질별 표본이 "6종 전부 non-missing" 기준으로 묶이는 것 — 에 대한
+    참고 사례).
 
     산출 파일:
       {RESULT_DIR}/year_stratified_attenuation_common_sample_results.csv
@@ -1093,7 +1095,7 @@ def run_year_stratified_attenuation_common_sample(
 
                     atten_str = f"{atten:.1f}%" if pd.notnull(atten) else "N/A"
                     print(
-                        f"    ✓ {yr} | {outcome} | {prox} | {pol_name}: "
+                        f"    {yr} | {outcome} | {prox} | {pol_name}: "
                         f"PR_m1={r1['PR']:.3f} → PR_m3={r3p['PR']:.3f} "
                         f"(attenuation={atten_str})"
                     )

@@ -1,5 +1,4 @@
 #%%
-#%%
 # -*- coding: utf-8 -*-
 """
 08_age_stratified_analysis.py
@@ -123,7 +122,7 @@ def _build_age_pooled_frames(chs_by_year, wide_raw, overlap_by_year,
                               target_years, age_min, age_max):
     """
     특정 연도 목록 × 연령 구간에 해당하는 pooled DataFrame 반환.
-    cog_any만 대상으로 한다.
+    cog_any만 대상으로 함.
     """
     avail_years = OUTCOME_YEARS.get(TARGET_OUTCOME, [])
     frames = []
@@ -222,7 +221,7 @@ def run_age_stratified(chs_by_year, wide_raw, overlap_by_year, scheme_name: str)
     df_out = pd.DataFrame(rows)
     fpath  = os.path.join(OUT_DIR, f"age_strat_{scheme_name}_results.csv")
     df_out.to_csv(fpath, index=False, encoding="utf-8-sig")
-    print(f"\n  ✅ 저장: {fpath}  ({len(df_out)} rows)")
+    print(f"\n  저장: {fpath}  ({len(df_out)} rows)")
     return df_out
 
 
@@ -366,7 +365,7 @@ def make_forest_plot(df_10yr: pd.DataFrame, df_3grp: pd.DataFrame):
         fpath = os.path.join(OUT_DIR, f"{stem}.{ext}")
         fig.savefig(fpath, dpi=900, bbox_inches="tight",
                     pad_inches=0.12, facecolor="white")
-        print(f"  ✓ {os.path.basename(fpath)}")
+        print(f"  Saved: {os.path.basename(fpath)}")
     plt.show()
     plt.close(fig)
 
@@ -376,7 +375,7 @@ def make_forest_plot(df_10yr: pd.DataFrame, df_3grp: pd.DataFrame):
 # =============================================================================
 def main():
     print("=" * 68)
-    print(" 5_age_stratified.py: 연령대별 산업단지 근접성 위험비 분석")
+    print(" 08_age_stratified_analysis.py: 연령대별 산업단지 근접성 위험비 분석")
     print(f" 출력 폴더: {OUT_DIR}")
     print("=" * 68)
 
@@ -397,7 +396,7 @@ def main():
     print("\n[4] Forest plot 생성...")
     make_forest_plot(df_10yr, df_3grp)
 
-    print("\n✅ Done.  결과 폴더:", OUT_DIR)
+    print("\nDone.  결과 폴더:", OUT_DIR)
 
 
 if __name__ == "__main__":

@@ -1,5 +1,4 @@
 #%%
-#%%
 # -*- coding: utf-8 -*-
 """
 09_figure_age_forest.py
@@ -39,7 +38,7 @@ except NameError:
 if _HERE not in sys.path:
     sys.path.insert(0, _HERE)
 
-# 콘솔 codepage가 cp949인 환경에서 ✓ 등 출력 중 UnicodeEncodeError로
+# 콘솔 codepage가 cp949인 환경에서 비ASCII 문자 출력 시 UnicodeEncodeError로
 # 죽는 것을 방지 (저장된 이미지 파일에는 영향 없음).
 if hasattr(sys.stdout, "reconfigure"):
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
@@ -55,7 +54,7 @@ OUT_DIR = os.path.join(CFG.RESULT_DIR, "paper")
 os.makedirs(OUT_DIR, exist_ok=True)
 
 # =============================================================================
-# 스타일 (make_paper_figures.py 글로벌 설정 동일)
+# 스타일 (06_paper_figures_tables.py 글로벌 설정과 동일)
 # =============================================================================
 BASE_FS   = 11
 TICK_FS   = 10
@@ -97,7 +96,7 @@ GAP = 1.6   # 연령대 간 y 간격
 def load_data(path: str) -> pd.DataFrame:
     if not os.path.exists(path):
         raise FileNotFoundError(
-            f"파일 없음: {path}\n먼저 5_age_stratified.py 를 실행하세요."
+            f"파일 없음: {path}\n08_age_stratified_analysis.py 를 먼저 실행해야 함."
         )
     df = pd.read_csv(path)
     df.columns = [c.strip() for c in df.columns]
@@ -256,7 +255,7 @@ def make_fig_age_forest():
     fig.savefig(png_path, dpi=900, bbox_inches="tight",
                 pad_inches=0.12, facecolor="white")
     plt.close(fig)
-    print(f"  ✓ 저장: {png_path}")
+    print(f"  저장: {png_path}")
 
 
 # =============================================================================

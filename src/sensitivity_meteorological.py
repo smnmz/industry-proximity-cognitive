@@ -7,19 +7,19 @@ sensitivity_meteorological.py
 sensitivity_model_specifications.py의 sens_meteorological()과 달리, 이 스크립트는:
 
   1) ASOS 관측소가 위치한 시군구로만 표본을 제한한 "공통표본(common sample)"에서
-     Main 모델(M1, 기상변수 없음)과 기상보정 모델(M1+meteo)을 모두 다시 적합한다.
-  2) 따라서 Main 결과를 그대로 가져다 비교하면 안 된다 — Main은 전체 시군구
+     Main 모델(M1, 기상변수 없음)과 기상보정 모델(M1+meteo)을 모두 다시 적합함.
+  2) 따라서 Main 결과를 그대로 가져다 비교하면 안 됨 — Main은 전체 시군구
      (252개 전부)로 적합된 결과라서, 기상보정 모델(관측소 있는 ~90개 시군구만)과
      비교하면 PR 차이가 "기상 보정 효과"가 아니라 "표본 구성 변화"에서 올 수
-     있기 때문이다 (메모리의 "common-sample attenuation" 원칙과 동일한 이유).
+     있기 때문.
 
-핵심 트릭:
+구현 노트:
   _run_proximity_only_core()는 extra_merge_fn으로 합쳐진 컬럼(meteo_cols)이
   pooled 데이터프레임에 존재하기만 하면, fit_fn이 그 컬럼을 실제로 쓰든 안 쓰든
   all_vars에 자동으로 포함시켜 _prepare_model_data()에서 listwise deletion을
-  수행한다. 따라서 동일한 extra_merge_fn(ASOS 병합)을 main fit_fn(=fit_glm,
+  수행함. 따라서 동일한 extra_merge_fn(ASOS 병합)을 main fit_fn(=fit_glm,
   기상변수 미사용)과 meteo fit_fn(=기상변수 사용)에 똑같이 넘기면, 두 모델은
-  자동으로 동일한 공통표본에서 적합된다.
+  자동으로 동일한 공통표본에서 적합됨.
 
 Output:
   met_sensitivity_main_restricted.csv   : 공통표본 Main (기상변수 미보정) PR
@@ -67,8 +67,8 @@ def _make_asos_merge_fn(asos: pd.DataFrame):
     연도별 df_yr에 ASOS 기상변수를 left-merge하는 함수를 생성.
     ASOS에 없는 시군구(관측소 미보유, 252개 중 약 162개)는 자연히
     temp_mean 등이 NaN이 되고, 이후 _prepare_model_data()의 listwise
-    deletion에서 제외된다 — 즉 "ASOS 커버 시군구만" 제한이 명시적인
-    필터링 없이 자동으로 이루어진다.
+    deletion에서 제외됨 — 즉 "ASOS 커버 시군구만" 제한이 명시적인
+    필터링 없이 자동으로 이루어짐.
     """
     meteo_vars = ["temp_mean", "humidity_mean", "wind_mean", "pressure_mean"]
 
@@ -127,8 +127,8 @@ def run_met_sensitivity(cfg: Config, chs_by_year, wide_raw, overlap_by_year,
     print(f"  Saved: {path_meteo}  ({len(out_meteo)} rows)")
 
     # ── (3) 비교 테이블 ───────────────────────────────────────────────────
-    # n이 두 모델에서 같은지(=공통표본 트릭이 실제로 작동했는지) 확인하는
-    # QC 컬럼(n_match)을 포함시킨다.
+    # n이 두 모델에서 같은지(=공통표본 구성이 실제로 작동했는지) 확인하는
+    # QC 컬럼(n_match) 포함.
     key_cols = ["outcome", "buffer"]
     comp = out_main.merge(
         out_meteo, on=key_cols, suffixes=("_main", "_meteo"), how="outer"
@@ -148,7 +148,7 @@ def run_met_sensitivity(cfg: Config, chs_by_year, wide_raw, overlap_by_year,
 
     if not comp["n_match"].all():
         mismatched = comp.loc[~comp["n_match"], ["outcome", "buffer", "n_main", "n_meteo"]]
-        print("\n  [WARNING] 일부 행에서 n이 다릅니다 (공통표본 가정 위반) — 확인 필요:")
+        print("\n  [WARNING] 일부 행에서 n이 다름 (공통표본 가정 위반) — 확인 필요:")
         print(mismatched.to_string(index=False))
 
     path_comp = os.path.join(SENS_DIR, "met_sensitivity_comparison.csv")

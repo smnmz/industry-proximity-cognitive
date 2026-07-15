@@ -5,7 +5,7 @@
 ────────────────────────────────────
 Figure 7. Attenuation heatmap — common-sample M1 & M3, period comparison.
 
-단독 실행용 스크립트. 06_paper_figures_tables.py 와 무관하게 돌아간다.
+단독 실행용 스크립트. 06_paper_figures_tables.py 와 무관하게 실행 가능함.
 
 입력 (우선순위):
   1) RESULT_DIR/year_stratified_attenuation_common_sample_results.csv  ← common-sample
@@ -36,7 +36,7 @@ except NameError:
 if _HERE not in sys.path:
     sys.path.insert(0, _HERE)
 
-# 콘솔 codepage가 cp949인 환경에서 ✓ 등 출력 중 UnicodeEncodeError로
+# 콘솔 codepage가 cp949인 환경에서 비ASCII 문자 출력 시 UnicodeEncodeError로
 # 죽는 것을 방지 (저장된 이미지 파일에는 영향 없음).
 if hasattr(sys.stdout, "reconfigure"):
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
@@ -79,7 +79,7 @@ POL_DISPLAY_HM = {
     "PM2.5": r"PM$\mathregular{_{2.5}}$", "PM10": r"PM$\mathregular{_{10}}$", "CO": "CO",
 }
 
-# 스타일 상수 (make_paper_figures.py 와 동일)
+# 스타일 상수 (06_paper_figures_tables.py 와 동일)
 BASE_FS  = 11
 TICK_FS  = 10
 LABEL_FS = 11
@@ -97,7 +97,7 @@ plt.rcParams.update({
 
 
 # =============================================================================
-# 헬퍼: _draw_heatmap  (make_paper_figures.py 와 동일)
+# 헬퍼: _draw_heatmap  (06_paper_figures_tables.py 와 동일)
 # =============================================================================
 def _draw_heatmap(ax, pivot, pivot_raw, vmax, cmap="seismic", fontsize=10):
     im = ax.imshow(pivot.values, aspect="auto", cmap=cmap, vmin=-vmax, vmax=vmax)
@@ -129,7 +129,7 @@ def _draw_heatmap(ax, pivot, pivot_raw, vmax, cmap="seismic", fontsize=10):
 # 데이터 로드
 # =============================================================================
 def _load_period_csv(fpath: str, pname: str) -> pd.DataFrame:
-    """기존 period CSV (make_paper_figures.py 의 load_period 와 동일 로직)."""
+    """period CSV 로드 (06_paper_figures_tables.py 의 load_period 와 동일 로직)."""
     df = pd.read_csv(fpath)
     df.columns = [c.strip() for c in df.columns]
     src = "label" if "label" in df.columns else "outcome"

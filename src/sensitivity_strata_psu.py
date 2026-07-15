@@ -3,20 +3,20 @@
 """
 sensitivity_strata_psu.py
 ──────────────────────────
-민감도분석: 진짜 표본설계(strata=kstrata, PSU=spot_no)로 M1(근접성-only)을
-재적합해서, 메인 분석(psu=sigungu_code, strata 미반영)의 PR/CI와 비교한다.
+민감도분석: 실제 표본설계(strata=kstrata, PSU=spot_no)로 M1(근접성-only)을
+재적합해서, 메인 분석(psu=sigungu_code, strata 미반영)의 PR/CI와 비교함.
 
 배경
 ────
 kstrata(동/읍/면×주택유형)는 sigungu_code보다 더 세밀한 단위라서,
 strata=kstrata + psu=sigungu_code 조합은 strata당 PSU가 1개인
-singleton 구조가 되어 분산추정이 깨진다(SE=0).
-→ kstrata를 strata로 쓰려면 PSU도 실제 설계대로 spot_no까지 내려가야 한다.
+singleton 구조가 되어 분산추정이 깨짐(SE=0).
+→ kstrata를 strata로 쓰려면 PSU도 실제 설계대로 spot_no까지 내려가야 함.
 
 주의: spot_no는 "지역간 중복 번호가 있으므로 주의"라고 코드북에 명시되어
-있으므로, sigungu_code + spot_no를 결합해 고유 PSU ID를 만든다.
+있으므로, sigungu_code + spot_no를 결합해 고유 PSU ID를 만듦.
 
-이 스크립트가 메인 분석(shared/main_analysis.py)과 다른 점
+메인 분석(shared/main_analysis.py)과 다른 점
 ─────────────────────────────────────────
 - cluster/PSU: sigungu_code → psu_id(=sigungu_code + "_" + spot_no)
 - strata: 없음 → kstrata 반영
@@ -27,7 +27,7 @@ singleton 구조가 되어 분산추정이 깨진다(SE=0).
 
 사전 준비
 ─────────
-1. pip install svy --break-system-packages
+1. pip install polars svy
 2. CHS SAS 파일에 spot_no 컬럼이 실제로 있는지 확인
    (코드북 기준 변수명: spot_no, 길이 5, C타입)
 """
@@ -71,7 +71,7 @@ from shared.main_analysis import (
 
 OUTCOME = "cog_any"          # Table S9 포맷: cog_any만
 
-# ★ spot_no(표본지점번호)는 연도별로 변수명이 다름 (find_spotno_alt_name.py로 확인됨)
+# spot_no(표본지점번호)는 연도별로 변수명이 다름
 #   2018: jijum_cd / 2019,2021: spot_no(소문자) / 2022,2024,2025: SPOT_NO(대문자)
 #   2020·2023은 CHS 미실시 연도이지만 안전하게 매핑해 둠(wt/wt_p 패턴과 동일하게).
 SPOT_NO_VAR_BY_YEAR: Dict[int, str] = {
@@ -107,7 +107,7 @@ def _get_chs_usecols_with_spotno(year: int) -> List[str]:
     cols.append(STRATA_VAR)      # kstrata
     spot_var = get_spot_no_var(year)
     if spot_var:
-        cols.append(spot_var)    # ★ PSU용 — 연도별 변수명 (jijum_cd / spot_no / SPOT_NO)
+        cols.append(spot_var)    # PSU용 — 연도별 변수명 (jijum_cd / spot_no / SPOT_NO)
     return list(set(cols))
 
 
@@ -135,8 +135,7 @@ def load_chs_one_year_with_psu(cfg: Config, year: int) -> pd.DataFrame:
     df["weight"] = pd.to_numeric(df[wt_var], errors="coerce") if wt_var in df.columns else np.nan
     df["kstrata"] = df[STRATA_VAR].astype(str) if STRATA_VAR in df.columns else np.nan
 
-    # ★ 진짜 PSU: spot_no는 지역 간 중복 번호가 있으므로 sigungu_code와 결합해 고유화
-    #   (연도별 변수명이 다르므로 get_spot_no_var()로 찾은 뒤 내부적으로 "spot_no_raw"로 통일)
+    # PSU: spot_no는 지역 간 중복 번호가 있으므로 sigungu_code와 결합해 고유화
     spot_var = get_spot_no_var(year)
     if spot_var and spot_var in df.columns:
         df["psu_id"] = (
@@ -145,7 +144,7 @@ def load_chs_one_year_with_psu(cfg: Config, year: int) -> pd.DataFrame:
     else:
         raise KeyError(
             f"{year}년 SAS 파일에서 표본지점 변수를 찾지 못함 "
-            f"(시도한 변수명: '{spot_var}'). SPOT_NO_VAR_BY_YEAR 매핑을 확인하세요."
+            f"(시도한 변수명: '{spot_var}') — SPOT_NO_VAR_BY_YEAR 매핑 확인 필요"
         )
 
     s_main = pd.to_numeric(df["sma_03z2"], errors="coerce")
@@ -289,7 +288,7 @@ def main():
             "model": "Strata+PSU(spot_no)+Weight",
             **r,
         })
-        print(f"    ✓ {prox}: PR={r['PR']} ({r['CI_low']}, {r['CI_high']}) "
+        print(f"    {prox}: PR={r['PR']} ({r['CI_low']}, {r['CI_high']}) "
               f"p={r['p_value']}  [n_psu={r['n_psu']}, n_strata={r['n_strata']}]")
 
     out = pd.DataFrame(rows)
@@ -297,9 +296,9 @@ def main():
     out.to_csv(path, index=False, encoding="utf-8-sig")
     print(f"\nSaved: {path}")
     print(
-        "\n다음 단계: pooled_proximity_pollutant_results.csv (메인, "
+        "\n비교 방법: pooled_proximity_pollutant_results.csv (메인, "
         "psu=sigungu_code/strata 미반영)의 cog_any × M1 PR_prox_m1 행과 "
-        "이 결과를 buffer 기준으로 join해서 나란히 비교하세요."
+        "이 결과를 buffer 기준으로 join해서 나란히 비교."
     )
 
 

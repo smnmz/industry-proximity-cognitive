@@ -1,11 +1,10 @@
 #%%
-# %%
 """
 02_prepare_meteorology.py
 ────────────────────────────
-ASOS(기상관측) 원자료를 시군구 x 연도 단위 연평균으로 집계한다.
+ASOS(기상관측) 원자료를 시군구 x 연도 단위 연평균으로 집계함.
 민감도분석(sensitivity_meteorological.py, diagnostics_meteo_1km_instability.py)의
-기상 보정 변수 입력이 된다.
+기상 보정 변수 입력이 됨.
 """
 import os
 import sys
@@ -28,7 +27,7 @@ if hasattr(sys.stdout, "reconfigure"):
 from shared.config import ASOS_RAW_DIR_DEFAULT, ASOS_LONG_PATH_DEFAULT, SHP_PATH_DEFAULT
 
 # =============================================================================
-# ★ 설정 (여기만 수정하세요) ★
+# 설정
 # =============================================================================
 
 INPUT_DIR  = ASOS_RAW_DIR_DEFAULT
@@ -86,7 +85,7 @@ def load_file(path):
         df.index.name = "datetime"
         return df.drop(columns=[first_col])
     except Exception:
-        raise ValueError(f"datetime 컬럼을 찾을 수 없습니다: {path}")
+        raise ValueError(f"datetime 컬럼을 찾을 수 없음: {path}")
 
 
 def find_path(input_dir, year, var):
@@ -149,7 +148,7 @@ name_col = next((c for c in ["SGG_NM", "SIG_KOR_NM", "SIGUNGU_NM", "ADM_NM"]
                  if c in gdf_sgg.columns), None)
 
 if code_col is None:
-    raise RuntimeError("시군구 코드 컬럼을 찾지 못했습니다. SHP 컬럼 목록을 확인하세요.")
+    raise RuntimeError("시군구 코드 컬럼을 찾지 못함 — SHP 컬럼 목록 확인 필요")
 
 print(f"  시군구 코드 컬럼: {code_col}  |  시군구명 컬럼: {name_col}")
 print(f"  시군구 수: {gdf_sgg[code_col].nunique()}")
@@ -320,7 +319,7 @@ if name_col:
 
 # (A) 연평균 Long
 result_mean.to_csv(OUTPUT, index=False, encoding="utf-8-sig")
-print(f"\n✅ 연평균 Long 형식 저장: {OUTPUT}")
+print(f"\n연평균 Long 형식 저장: {OUTPUT}")
 print(f"   행 수: {len(result_mean):,} | 시군구 수: {result_mean['sigungu_code'].nunique()}")
 
 # (B) 연평균 Wide
@@ -330,13 +329,13 @@ pivot_mean = result_mean.pivot_table(index=idx_cols, columns=["year", "variable"
                                      values="annual_mean")
 pivot_mean.columns = [f"mean_{y}_{v}" for y, v in pivot_mean.columns]
 pivot_mean.reset_index().to_csv(wide_out, index=False, encoding="utf-8-sig")
-print(f"✅ 연평균 Wide 형식 저장: {wide_out}")
+print(f"연평균 Wide 형식 저장: {wide_out}")
 
 # (C) 초과일수 Long
 if not result_exceed.empty:
     exceed_out = OUTPUT.replace("annual_mean.csv", "exceed_days.csv")
     result_exceed.to_csv(exceed_out, index=False, encoding="utf-8-sig")
-    print(f"✅ 초과일수 Long 형식 저장: {exceed_out}")
+    print(f"초과일수 Long 형식 저장: {exceed_out}")
     print(f"   행 수: {len(result_exceed):,} | 시군구 수: {result_exceed['sigungu_code'].nunique()}")
 
     # (D) 초과일수 Wide
@@ -346,9 +345,9 @@ if not result_exceed.empty:
                                              values="exceed_days")
     pivot_exceed.columns = [f"exceed_{y}_{ind}" for y, ind in pivot_exceed.columns]
     pivot_exceed.reset_index().to_csv(exceed_wide_out, index=False, encoding="utf-8-sig")
-    print(f"✅ 초과일수 Wide 형식 저장: {exceed_wide_out}")
+    print(f"초과일수 Wide 형식 저장: {exceed_wide_out}")
 
-print("\n🎉 완료!")
+print("\n완료")
 
 result_mean.head(10)
 

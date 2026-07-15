@@ -1,12 +1,10 @@
 #%%
-#%%
-# %%
 """
 01_prepare_pollutant_exposure.py
 ──────────────────────────────────
-AQMS(대기오염측정망) 원자료를 시군구 x 연도 단위 연평균으로 집계한다.
+AQMS(대기오염측정망) 원자료를 시군구 x 연도 단위 연평균으로 집계함.
 이 스크립트의 출력(annual_mean.csv, annual_mean_wide.csv)이 이후 모든 분석
-스크립트의 오염물질 노출 입력이 된다.
+스크립트의 오염물질 노출 입력이 됨.
 """
 import os
 import sys
@@ -30,7 +28,7 @@ if hasattr(sys.stdout, "reconfigure"):
 from shared.config import AQMS_RAW_DIR_DEFAULT, AQMS_LONG_PATH_DEFAULT, SHP_PATH_DEFAULT
 
 # =============================================================================
-# ★ 설정 (여기만 수정하세요) ★
+# 설정
 # =============================================================================
 
 INPUT_DIR  = AQMS_RAW_DIR_DEFAULT
@@ -119,7 +117,7 @@ def load_file(path):
         df = df.apply(pd.to_numeric, errors="coerce")
         return df
     except Exception:
-        raise ValueError(f"datetime 컬럼을 찾을 수 없습니다: {path}")
+        raise ValueError(f"datetime 컬럼을 찾을 수 없음: {path}")
 
 
 def find_path(input_dir, year, poll):
@@ -221,7 +219,7 @@ name_col = next((c for c in ["SGG_NM", "SIG_KOR_NM", "SIGUNGU_NM", "ADM_NM"]
                  if c in gdf_sgg.columns), None)
 
 if code_col is None:
-    raise RuntimeError("시군구 코드 컬럼을 찾지 못했습니다. SHP 컬럼 목록을 확인하세요.")
+    raise RuntimeError("시군구 코드 컬럼을 찾지 못함 — SHP 컬럼 목록 확인 필요")
 
 print(f"  시군구 코드 컬럼: {code_col}  |  시군구명 컬럼: {name_col}")
 print(f"  시군구 수: {gdf_sgg[code_col].nunique()}")
@@ -465,7 +463,7 @@ if name_col:
 
 # Long 저장
 result.to_csv(OUTPUT, index=False, encoding="utf-8-sig")
-print(f"\n✅ Long 형식 저장: {OUTPUT}")
+print(f"\nLong 형식 저장: {OUTPUT}")
 print(f"   행 수: {len(result):,} | 시군구 수: {result['sigungu_code'].nunique()}")
 
 # =============================================================================
@@ -499,7 +497,7 @@ if not wide_aqi.empty:
     )
 
 pivot.to_csv(wide_out, index=False, encoding="utf-8-sig")
-print(f"✅ Wide 형식 저장: {wide_out}")
+print(f"Wide 형식 저장: {wide_out}")
 
 print("\n미리보기:")
 print(result.head(10))

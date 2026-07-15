@@ -1,5 +1,4 @@
 #%%
-#%%
 # -*- coding: utf-8 -*-
 """
 sensitivity_model_specifications.py
@@ -7,7 +6,7 @@ sensitivity_model_specifications.py
 Sensitivity analyses for industry proximity × pollutant pipeline.
 
 메인 분석(shared/main_analysis.py)과 동일한 데이터 로딩 구조를 재사용하되,
-각 테스트는 독립적으로 실행 가능하다.
+각 테스트는 독립적으로 실행 가능함.
 
 Sensitivity Tests
 ─────────────────
@@ -67,7 +66,7 @@ from shared.main_analysis import (
     _compute_overlap_for_buffer_set, build_all_overlap_dfs,
     load_aqms_wide, get_expo_for_year, load_chs_all_years,
     _merge_year_data,
-    fit_glm, _resolve_weight_col,   # ★ Main과 동일한 weighted pooled fit 재사용
+    fit_glm, _resolve_weight_col,   # Main과 동일한 weighted pooled fit 재사용
 )
 
 warnings.filterwarnings("ignore")
@@ -182,7 +181,7 @@ def _build_continuous_overlap(cfg: Config) -> Dict[int, pd.DataFrame]:
         CHS_DIR             = cfg.CHS_DIR,
         SHP_PATH            = cfg.SHP_PATH,
         RESULT_DIR          = cfg.RESULT_DIR,
-        BUFFER_TYPE         = "continuous",   # ← 핵심
+        BUFFER_TYPE         = "continuous",   # binary 대신 overlap 비율 사용
         EXPOSURE_THRESHOLD  = cfg.EXPOSURE_THRESHOLD,
         AGE_MIN             = cfg.AGE_MIN,
         POLLUTANTS          = cfg.POLLUTANTS,
@@ -216,11 +215,11 @@ def _run_proximity_only_core(cfg: Config,
     Pooled(전체 연도 풀링) proximity-only(M1) 분석의 공통 루프.
     Main(shared/main_analysis.py의 _run_pooled_core M1 부분)과 동일한 구조:
     연도별로 따로 적합 후 median을 내지 않고, 전체 연도 데이터를 한 번에
-    풀링해서 weight + cluster-robust SE로 단일 모델을 적합한다.
+    풀링해서 weight + cluster-robust SE로 단일 모델을 적합함.
 
     fit_fn         : (df, outcome, prox, weight_col) → {prox: result_dict}
     extra_merge_fn : 연도별 df_yr에 추가 데이터를 merge하는 함수 (기상 보정 등).
-                     concat(풀링) 이전에 연도별로 적용된다.
+                     concat(풀링) 이전에 연도별로 적용됨.
     """
     wcol = _resolve_weight_col(cfg)
     rows = []
@@ -242,7 +241,7 @@ def _run_proximity_only_core(cfg: Config,
             continue
         pooled = pd.concat(frames, ignore_index=True)
 
-        # ★ Main과 동일하게 COVARS_POOLED 사용
+        # Main과 동일하게 COVARS_POOLED 사용
         all_vars   = list(set(PROX_COLS + cfg.COVARS_POOLED))
         meteo_cols = [c for c in ["temp_mean", "humidity_mean",
                                    "wind_mean", "pressure_mean"]
@@ -315,7 +314,7 @@ def sens_threshold(cfg: Config, chs_by_year, wide_raw,
 
         overlap_by_year = _recompute_overlap_with_threshold(cfg, thr)
 
-        # ★ Main과 동일한 fit_glm() 직접 사용 (weight + cluster-robust 동일 반영)
+        # Main과 동일한 fit_glm() 직접 사용 (weight + cluster-robust 동일 반영)
         def fit_fn(df, outcome, prox, wcol):
             return fit_glm(df, outcome, [prox], cfg.COVARS_POOLED, "sigungu_code", wcol)
 
@@ -343,8 +342,8 @@ def sens_continuous_exposure(cfg: Config, chs_by_year, wide_raw):
 
     overlap_by_year = _build_continuous_overlap(cfg)
 
-    # ★ fit_glm() 내부 _standardize_column이 연속형(prox가 BINARY_VARS에
-    #   없으면) 자동으로 z-score 표준화하므로 별도 수동 표준화 불필요.
+    # fit_glm() 내부 _standardize_column이 연속형(prox가 BINARY_VARS에
+    # 없으면) 자동으로 z-score 표준화하므로 별도 수동 표준화 불필요.
     def fit_fn(df, outcome, prox, wcol):
         return fit_glm(df, outcome, [prox], cfg.COVARS_POOLED, "sigungu_code", wcol)
 

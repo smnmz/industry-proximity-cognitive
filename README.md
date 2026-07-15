@@ -40,7 +40,7 @@ industrial-proximity-health/
 │   │
 │   ├── 01_prepare_pollutant_exposure.py   raw AQMS → sigungu × year annual means
 │   ├── 02_prepare_meteorology.py          raw ASOS → sigungu × year annual means
-│   ├── 03_run_main_analysis.py            ★ main survey-weighted regression
+│   ├── 03_run_main_analysis.py            main survey-weighted regression
 │   ├── 04_table1_baseline.py              Table 1 (baseline characteristics)
 │   ├── 05_figure1_exposure_map.py         Figure 1 (AQI + exposure map)
 │   ├── 06_paper_figures_tables.py         Figures 2–6, S1–S2, Table 2, S2–S4
@@ -56,6 +56,9 @@ industrial-proximity-health/
 │   ├── sensitivity_strata_psu.py             design-based (true strata+PSU) re-fit,
 │   │                                          compared against Main's simplified design
 │   ├── sensitivity_meteorological.py         common-sample met-adjustment sensitivity
+│   ├── sensitivity_occupation_stratified.py       occupation-stratified (white/pink/blue)
+│   │                                              proximity-only M1 re-fit by period
+│   ├── sensitivity_occupation_stratified_plot.py  forest plots for the above (reads its CSV)
 │   └── diagnostics_meteo_1km_instability.py  investigates why the 1 km buffer model
 │                                              is unstable under met-adjustment
 ```
@@ -109,7 +112,7 @@ Set these before running anything, or just edit the defaults in
 cd src
 python 01_prepare_pollutant_exposure.py   # only needed once, or when raw AQMS data updates
 python 02_prepare_meteorology.py          # only needed once, or when raw ASOS data updates
-python 03_run_main_analysis.py            # ★ main regression — run this first
+python 03_run_main_analysis.py            # main regression — run this first
 python 04_table1_baseline.py
 python 05_figure1_exposure_map.py
 python 06_paper_figures_tables.py
@@ -123,6 +126,8 @@ python sensitivity_model_specifications.py
 python sensitivity_figures.py
 python sensitivity_strata_psu.py
 python sensitivity_meteorological.py
+python sensitivity_occupation_stratified.py
+python sensitivity_occupation_stratified_plot.py   # reads the CSV saved by the line above
 python diagnostics_meteo_1km_instability.py
 ```
 

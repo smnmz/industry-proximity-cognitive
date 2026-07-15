@@ -1,9 +1,10 @@
 #%%
-#%%
-#%%
 # -*- coding: utf-8 -*-
 """
-sensitivity_figures.py  — v2 (pooled Main 값 사용)
+sensitivity_figures.py
+──────────────────────
+sensitivity_model_specifications.py 결과들을 Main(pooled M1)과 비교하는
+테이블 생성. Main 값은 연도별 median이 아니라 pooled 결과에서 직접 읽음.
 """
 
 import os
@@ -41,7 +42,7 @@ SENS_DIR        = os.path.join(MAIN_RESULT_DIR, "sensitivity")
 TABLE_DIR       = os.path.join(SENS_DIR, "tables")
 FIG_DIR         = os.path.join(SENS_DIR, "figures")
 
-# ★ Main 값은 pooled 결과에서 직접 읽음 (연도별 median 아님)
+# Main 값은 pooled 결과에서 직접 읽음 (연도별 median 아님)
 POOLED_PATH = os.path.join(MAIN_RESULT_DIR, "pooled_proximity_pollutant_results.csv")
 
 MAIN_PATH   = os.path.join(MAIN_RESULT_DIR, "year_stratified_proximity_only_results.csv")
@@ -175,7 +176,7 @@ def _load_pooled_main() -> pd.DataFrame:
 
 def load_all() -> dict:
     data = {
-        "main":       _load_pooled_main(),   # ★ pooled M1
+        "main":       _load_pooled_main(),   # pooled M1
         "quasi":      _load(QUASI_PATH, "quasi"),
         "thr20":      _load(THR20_PATH, "thr20"),
         "thr25":      _load(THR25_PATH, "thr25"),
@@ -199,7 +200,7 @@ def make_comparison_table(data: dict) -> pd.DataFrame:
             outcome_label = OUTCOME_LABELS.get(outcome, outcome)
 
             if model_key == "main":
-                # ★ pooled 데이터: outcome 컬럼 기준으로 필터
+                # pooled 데이터: outcome 컬럼 기준으로 필터
                 mask = df["outcome"] == outcome
             else:
                 mask = (
@@ -226,7 +227,7 @@ def make_comparison_table(data: dict) -> pd.DataFrame:
                     pval  = row["p_value"]
                     n_yrs = sub_buf.get("n_years", pd.Series([np.nan])).iloc[0]                             if "n_years" in sub_buf.columns else np.nan
                 else:
-                    # ★ sensitivity도 이제 pooled 단일 모델 → 행이 outcome×buffer당 1개
+                    # sensitivity도 pooled 단일 모델 → 행이 outcome×buffer당 1개
                     row   = sub_buf.iloc[0]
                     pr    = row["PR"]
                     ci_lo = row["CI_low"]
@@ -256,11 +257,11 @@ def save_table(table: pd.DataFrame):
     os.makedirs(TABLE_DIR, exist_ok=True)
     csv_path = os.path.join(TABLE_DIR, "sensitivity_comparison_table.csv")
     table.to_csv(csv_path, index=False, encoding="utf-8-sig")
-    print(f"  ✓ {os.path.basename(csv_path)}")
+    print(f"  Saved: {os.path.basename(csv_path)}")
 
 
 # =============================================================================
-# FIGURE HELPERS  (문서 9와 동일)
+# FIGURE HELPERS
 # =============================================================================
 def _get_xlim(data: dict, keys: list, outcome: str) -> tuple:
     vals = []
